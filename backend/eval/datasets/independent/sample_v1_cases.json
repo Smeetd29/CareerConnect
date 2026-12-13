@@ -1,0 +1,152 @@
+[
+ {
+  "case_id": "MATCH_0056_0003",
+  "resume_id": "RES_0056",
+  "job_id": "JOB_0003"
+ },
+ {
+  "case_id": "MATCH_0056_0007",
+  "resume_id": "RES_0056",
+  "job_id": "JOB_0007"
+ },
+ {
+  "case_id": "MATCH_0056_0021",
+  "resume_id": "RES_0056",
+  "job_id": "JOB_0021"
+ },
+ {
+  "case_id": "MATCH_0056_0045",
+  "resume_id": "RES_0056",
+  "job_id": "JOB_0045"
+ },
+ {
+  "case_id": "MATCH_0056_0065",
+  "resume_id": "RES_0056",
+  "job_id": "JOB_0065"
+ },
+ {
+  "case_id": "MATCH_0056_0151",
+  "resume_id": "RES_0056",
+  "job_id": "JOB_0151"
+ },
+ {
+  "case_id": "MATCH_0105_0122",
+  "resume_id": "RES_0105",
+  "job_id": "JOB_0122"
+ },
+ {
+  "case_id": "MATCH_0105_0011",
+  "resume_id": "RES_0105",
+  "job_id": "JOB_0011"
+ },
+ {
+  "case_id": "MATCH_0105_0012",
+  "resume_id": "RES_0105",
+  "job_id": "JOB_0012"
+ },
+ {
+  "case_id": "MATCH_0105_0049",
+  "resume_id": "RES_0105",
+  "job_id": "JOB_0049"
+ },
+ {
+  "case_id": "MATCH_0105_0054",
+  "resume_id": "RES_0105",
+  "job_id": "JOB_0054"
+ },
+ {
+  "case_id": "MATCH_0105_0134",
+  "resume_id": "RES_0105",
+  "job_id": "JOB_0134"
+ },
+ {
+  "case_id": "MATCH_0010_0122",
+  "resume_id": "RES_0010",
+  "job_id": "JOB_0122"
+ },
+ {
+  "case_id": "MATCH_0010_0110",
+  "resume_id": "RES_0010",
+  "job_id": "JOB_0110"
+ },
+ {
+  "case_id": "MATCH_0010_0016",
+  "resume_id": "RES_0010",
+  "job_id": "JOB_0016"
+ },
+ {
+  "case_id": "MATCH_0010_0061",
+  "resume_id": "RES_0010",
+  "job_id": "JOB_0061"
+ },
+ {
+  "case_id": "MATCH_0010_0134",
+  "resume_id": "RES_0010",
+  "job_id": "JOB_0134"
+ },
+ {
+  "case_id": "MATCH_0010_0042",
+  "resume_id": "RES_0010",
+  "job_id": "JOB_0042"
+ },
+ {
+  "case_id": "MATCH_0033_0006",
+  "resume_id": "RES_0033",
+  "job_id": "JOB_0006"
+ },
+ {
+  "case_id": "MATCH_0033_0017",
+  "resume_id": "RES_0033",
+  "job_id": "JOB_0017"
+ },
+ {
+  "case_id": "MATCH_0033_0071",
+  "resume_id": "RES_0033",
+  "job_id": "JOB_0071"
+ },
+ {
+  "case_id": "MATCH_0033_0010",
+  "resume_id": "RES_0033",
+  "job_id": "JOB_0010"
+ },
+ {
+  "case_id": "MATCH_0033_0157",
+  "resume_id": "RES_0033",
+  "job_id": "JOB_0157"
+ },
+ {
+  "case_id": "MATCH_0033_0004",
+  "resume_id": "RES_0033",
+  "job_id": "JOB_0004"
+ },
+ {
+  "case_id": "MATCH_0025_0099",
+  "resume_id": "RES_0025",
+  "job_id": "JOB_0099"
+ },
+ {
+  "case_id": "MATCH_0025_0104",
+  "resume_id": "RES_0025",
+  "job_id": "JOB_0104"
+ },
+ {
+  "case_id": "MATCH_0025_0061",
+  "resume_id": "RES_0025",
+  "job_id": "JOB_0061"
+ },
+ {
+  "case_id": "MATCH_0025_0128",
+  "resume_id": "RES_0025",
+  "job_id": "JOB_0128"
+ },
+ {
+  "case_id": "MATCH_0025_0138",
+  "resume_id": "RES_0025",
+  "job_id": "JOB_0138"
+ },
+ {
+  "case_id": "MATCH_0025_0015",
+  "resume_id": "RES_0025",
+  "job_id": "JOB_0015"
+ }
+]
