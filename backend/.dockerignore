@@ -1,0 +1,36 @@
+.git
+__pycache__/
+*.py[cod]
+**/.cache/
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env*
+!.env.example
+*.log
+local_settings.py
+*.sqlite3
+db.sqlite3*
+media/
+staticfiles/
+# The LightGBM ranker (data/models, ~130 KB, gitignored) must ship in the image:
+# without it recommendations silently fall back to a weaker scorer.
+data/*
+!data/models/
+*.dump
+*.faiss
+*.index
+*.pt
+*.bin
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+eval/
+k8s/
+results/
+docs/
+*.md
+*.zip
