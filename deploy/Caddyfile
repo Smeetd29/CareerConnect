@@ -1,0 +1,7 @@
+# HTTPS in front of the frontend nginx (which proxies /api, /admin, /healthz to Django).
+# Caddy gets and renews a Let's Encrypt certificate for $DOMAIN automatically;
+# the domain's DNS A record must point at this server and ports 80/443 must be open.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy frontend:80
+}
