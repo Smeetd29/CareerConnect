@@ -8,6 +8,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
+from django.db.models import Q
 from jobs.models import Job
 from users.models import User
 from application.ai import llm
@@ -186,8 +187,11 @@ def send_email(template: str, to: str, context: Dict[str, Any]) -> None:
 
 logger = logging.getLogger(__name__)
 
+# For required application fields the candidate has not told us about.
+NOT_PROVIDED = "Not provided"
+
 def get_eligible_jobs(user: User, settings: AutoApplySettings) -> List[Job]:
-    qs = Job.objects.filter(is_active=True)
+    qs = Job.objects.filter(is_active=True).filter(Q(expires_at__gt=timezone.now()) | Q(expires_at__isnull=True))
     existing_job_ids = Application.objects.filter(candidate=user).values_list("job_id", flat=True)
     qs = qs.exclude(id__in=existing_job_ids)
     action_job_ids = AgentAction.objects.filter(user=user, agent_type="auto_apply").values_list("job_id", flat=True)
@@ -314,22 +318,22 @@ def create_or_submit_application(
             candidate=locked_user,
             defaults={
                 "full_name": locked_user.get_full_name() or locked_user.username,
-                "email": locked_user.email or f"{locked_user.username}@example.com",
-                "phone_number": getattr(profile, "phone", "") or "N/A",
-                "university_name": "N/A",
-                "university_country": "N/A",
-                "academic_level": "Bachelor",
-                "stream": "General",
-                "current_year": "Graduate",
-                "graduation_year": 2024,
-                "major": "General",
-                "grading_system": "GPA",
-                "overall_grade": "3.8",
-                "skills": getattr(profile, "skills", "") or "General",
-                "area_of_interest": "General",
-                "linkedin_profile": "https://linkedin.com",
+                "email": locked_user.email,
+                "phone_number": getattr(profile, "phone", "") or NOT_PROVIDED,
+                "university_name": NOT_PROVIDED,
+                "university_country": NOT_PROVIDED,
+                "academic_level": NOT_PROVIDED,
+                "stream": NOT_PROVIDED,
+                "current_year": NOT_PROVIDED,
+                "graduation_year": 0,  # number column: 0 means not provided
+                "major": NOT_PROVIDED,
+                "grading_system": NOT_PROVIDED,
+                "overall_grade": NOT_PROVIDED,
+                "skills": getattr(profile, "skills", "") or NOT_PROVIDED,
+                "area_of_interest": NOT_PROVIDED,
+                "linkedin_profile": "",
                 "referral_source": "Auto-Apply Agent",
-                "work_authorization_country": "US",
+                "work_authorization_country": NOT_PROVIDED,
                 "resume_snapshot": resume,
                 "cover_letter": cover_letter,
                 "status": status,
@@ -414,7 +418,7 @@ def notify_candidate_batch(
 logger = logging.getLogger(__name__)
 
 def get_new_jobs_since(user: User, since_date: Optional[datetime]) -> List[Job]:
-    qs = Job.objects.filter(is_active=True)
+    qs = Job.objects.filter(is_active=True).filter(Q(expires_at__gt=timezone.now()) | Q(expires_at__isnull=True))
     if since_date:
         qs = qs.filter(created_at__gte=since_date)
     applied_job_ids = Application.objects.filter(candidate=user).values_list('job_id', flat=True)

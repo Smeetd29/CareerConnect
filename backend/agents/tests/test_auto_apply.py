@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework import status
 from unittest.mock import patch
@@ -149,3 +152,38 @@ class AutoApplyAgentTestCase(TestCase):
 
         self.client.force_authenticate(user=self.recruiter)
         self.assertEqual(self.client.get(url).status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_expired_jobs_are_skipped(self):
+        Job.objects.filter(pk=self.job1.pk).update(expires_at=timezone.now() - timedelta(minutes=1))
+        self.assertNotIn(self.job1, get_eligible_jobs(self.candidate, self.settings))
+        Job.objects.filter(pk=self.job1.pk).update(expires_at=timezone.now() + timedelta(days=1))
+        self.assertIn(self.job1, get_eligible_jobs(self.candidate, self.settings))
+
+    def test_draft_cannot_be_submitted_after_the_job_closes(self):
+        self.client.force_authenticate(user=self.candidate)
+        execute_auto_apply_agent(self.candidate.id, trigger="manual")
+        action = AgentAction.objects.get(user=self.candidate, agent_type="auto_apply", status="pending")
+        yesterday = timezone.now() - timedelta(days=1)
+        for closed in ({"expires_at": yesterday, "is_active": True}, {"expires_at": None, "is_active": False}):
+            Job.objects.filter(pk=self.job1.pk).update(**closed)
+            for name in ("auto-apply-approve", "auto-apply-edit-and-approve"):
+                with self.subTest(name=name, closed=closed):
+                    response = self.client.post(reverse(name, kwargs={"action_id": action.id}), {"cover_letter": "Hello"})
+                    self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                    self.assertIn("no longer accepting", response.data["error"])
+        action.refresh_from_db()
+        self.assertEqual(action.status, "pending")
+        self.assertEqual(Application.objects.get(pk=action.object_id).status, "DRAFT")
+
+    def test_application_has_no_made_up_details(self):
+        User.objects.filter(pk=self.candidate.pk).update(email="")
+        execute_auto_apply_agent(self.candidate.id, trigger="manual")
+        app = Application.objects.get(candidate=self.candidate, job=self.job1)
+        for field in ("phone_number", "university_name", "university_country", "academic_level", "stream",
+                      "current_year", "major", "grading_system", "overall_grade", "area_of_interest",
+                      "work_authorization_country"):
+            self.assertEqual(getattr(app, field), "Not provided", field)
+        self.assertEqual(app.graduation_year, 0)
+        self.assertEqual(app.linkedin_profile, "")
+        self.assertEqual(app.email, "")
+        self.assertEqual(app.skills, "Python, Django, AWS")

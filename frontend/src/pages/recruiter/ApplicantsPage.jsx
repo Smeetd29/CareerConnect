@@ -264,16 +264,25 @@ const ApplicantsPage = () => {
                                         <div className="flex items-center gap-2">
                                             <Phone className="w-4 h-4 text-gray-400" /> {app.phone_number}
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                            <ExternalLink className="w-4 h-4 text-gray-400" />
-                                            <a href={app.linkedin_profile} target="_blank" rel="noreferrer" className="text-primary-600 hover:underline">LinkedIn Profile</a>
-                                        </div>
+                                        {app.linkedin_profile && (
+                                            <div className="flex items-center gap-2">
+                                                <ExternalLink className="w-4 h-4 text-gray-400" />
+                                                <a href={app.linkedin_profile} target="_blank" rel="noreferrer" className="text-primary-600 hover:underline">LinkedIn Profile</a>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="p-4 bg-gray-50 rounded-xl">
                                         <p className="text-xs font-bold text-gray-400 uppercase mb-2">Education</p>
-                                        <p className="font-medium">{app.university_name} - {app.major}</p>
-                                        <p className="text-sm text-gray-500">{app.academic_level} | Class of {app.graduation_year}</p>
+                                        {/* Auto-applied applications have no education details: graduation year 0 */}
+                                        {app.graduation_year ? (
+                                            <>
+                                                <p className="font-medium">{app.university_name} - {app.major}</p>
+                                                <p className="text-sm text-gray-500">{app.academic_level} | Class of {app.graduation_year}</p>
+                                            </>
+                                        ) : (
+                                            <p className="text-sm text-gray-500">Not provided. See the resume.</p>
+                                        )}
                                     </div>
                                 </div>
 

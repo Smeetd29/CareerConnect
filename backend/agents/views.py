@@ -125,6 +125,13 @@ class AutoApplyPendingView(APIView):
             })
         return Response(data)
 
+JOB_CLOSED_MESSAGE = "This job is no longer accepting applications. You can discard this draft."
+
+
+def _job_closed(job):
+    return not job.is_active or bool(job.expires_at and job.expires_at <= timezone.now())
+
+
 class AutoApplyApproveView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -138,7 +145,9 @@ class AutoApplyApproveView(APIView):
             return Response({"error": "Action not found"}, status=status.HTTP_404_NOT_FOUND)
         if action.status != "pending":
             return Response({"error": f"Action is already {action.status}"}, status=status.HTTP_400_BAD_REQUEST)
-        app = Application.objects.filter(id=action.object_id, candidate=request.user).first()
+        app = Application.objects.filter(id=action.object_id, candidate=request.user).select_related("job").first()
+        if app and _job_closed(app.job):
+            return Response({"error": JOB_CLOSED_MESSAGE}, status=status.HTTP_400_BAD_REQUEST)
         if app:
             app.status = "PENDING"
             app.save(update_fields=["status"])
@@ -181,7 +190,9 @@ class AutoApplyEditAndApproveView(APIView):
         cover_letter = request.data.get("cover_letter")
         if not cover_letter:
             return Response({"error": "Cover letter content required"}, status=status.HTTP_400_BAD_REQUEST)
-        app = Application.objects.filter(id=action.object_id, candidate=request.user).first()
+        app = Application.objects.filter(id=action.object_id, candidate=request.user).select_related("job").first()
+        if app and _job_closed(app.job):
+            return Response({"error": JOB_CLOSED_MESSAGE}, status=status.HTTP_400_BAD_REQUEST)
         if app:
             app.cover_letter = cover_letter
             app.status = "PENDING"

@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework import status
 
@@ -62,6 +65,12 @@ class DigestAgentTestCase(TestCase):
         unapplied_ids = [j.id for j in unapplied]
         self.assertNotIn(self.job1.id, unapplied_ids)
         self.assertIn(self.job2.id, unapplied_ids)
+
+    def test_expired_jobs_are_not_in_the_digest(self):
+        Job.objects.filter(id=self.job1.id).update(expires_at=timezone.now() - timedelta(days=1))
+        Job.objects.filter(id=self.job2.id).update(expires_at=None)
+        job_ids = [j.id for j in get_new_jobs_since(self.candidate, since_date=None)]
+        self.assertEqual(job_ids, [self.job2.id])
 
     def test_template_reason(self):
         reason = template_reason(
